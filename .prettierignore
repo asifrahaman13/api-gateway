@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+package-lock.json
+.env
+.env.example
+*.yaml
+*.yml
+

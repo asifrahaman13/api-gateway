@@ -1,0 +1,10 @@
+services:
+  - name: user-service
+    baseUrl: http://localhost:3001
+    path: /api/users
+    requiresAuth: true
+  - name: product-service
+    baseUrl: http://localhost:3002
+    path: /api/products
+    requiresAuth: false
+
