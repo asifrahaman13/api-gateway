@@ -25,6 +25,11 @@ interface BroadcastMessage {
   [key: string]: unknown;
 }
 
+enum Connection {
+  SUBSCRIBED = 'subscribed',
+  BROADCAST = 'broadcast',
+}
+
 export class WebSocketHandler {
   private wss: WebSocket.Server;
   private clients: Set<WebSocketClient> = new Set();
@@ -138,7 +143,7 @@ export class WebSocketHandler {
         ws.send(JSON.stringify({ type: 'pong', timestamp: new Date().toISOString() }));
         break;
 
-      case 'subscribe':
+      case Connection.SUBSCRIBED:
         ws.send(
           JSON.stringify({
             type: 'subscribed',
@@ -148,7 +153,7 @@ export class WebSocketHandler {
         );
         break;
 
-      case 'broadcast':
+      case Connection.BROADCAST:
         this.broadcast({
           type: 'broadcast',
           from: ws.userId || 'anonymous',
