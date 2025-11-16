@@ -1,4 +1,5 @@
 import WebSocket from 'ws';
+import http from 'http';
 import { checkWebSocketRateLimit } from '../middleware/rateLimit';
 import jwt from 'jsonwebtoken';
 
@@ -10,11 +11,25 @@ interface WebSocketClient extends WebSocket {
   ip?: string;
 }
 
+interface WebSocketMessage {
+  type: string;
+  channel?: string;
+  message?: string;
+}
+
+interface BroadcastMessage {
+  type: string;
+  from?: string;
+  message?: string;
+  timestamp?: string;
+  [key: string]: unknown;
+}
+
 export class WebSocketHandler {
   private wss: WebSocket.Server;
   private clients: Set<WebSocketClient> = new Set();
 
-  constructor(server: any) {
+  constructor(server: http.Server) {
     this.wss = new WebSocket.Server({
       server,
       path: '/ws',
@@ -117,7 +132,7 @@ export class WebSocketHandler {
     });
   }
 
-  private handleMessage(ws: WebSocketClient, data: any) {
+  private handleMessage(ws: WebSocketClient, data: WebSocketMessage) {
     switch (data.type) {
       case 'ping':
         ws.send(JSON.stringify({ type: 'pong', timestamp: new Date().toISOString() }));
@@ -152,7 +167,7 @@ export class WebSocketHandler {
     }
   }
 
-  public broadcast(data: any) {
+  public broadcast(data: BroadcastMessage) {
     const message = JSON.stringify(data);
     this.clients.forEach(client => {
       if (client.readyState === WebSocket.OPEN) {

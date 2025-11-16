@@ -57,13 +57,13 @@ app.use(
   '/graphql',
   apiLogger,
   optionalAuth,
-  graphqlHTTP((req: any, _res: any) => ({
+  graphqlHTTP({
     schema: schema,
     graphiql: true,
-    context: {
+    context: (req: Request) => ({
       user: (req as AuthRequest).user,
-    },
-  }))
+    }),
+  })
 );
 
 app.use('/api', apiLogger, (req: Request, res: Response, next: express.NextFunction) => {
@@ -92,7 +92,7 @@ app.use('/api', apiLogger, (req: Request, res: Response, next: express.NextFunct
         pathRewrite: (_path: string) => {
           return targetPath;
         },
-        onProxyReq: (proxyReq: any, req: Request) => {
+        onProxyReq: (proxyReq: http.ClientRequest, req: Request) => {
           if (req.headers['authorization']) {
             proxyReq.setHeader('authorization', req.headers['authorization']);
           }

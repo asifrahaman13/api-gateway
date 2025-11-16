@@ -8,7 +8,7 @@ export const requestLogger = (req: LogRequest, res: Response, next: NextFunction
   req.startTime = Date.now();
 
   const originalSend = res.send;
-  res.send = function (body: any) {
+  res.send = function (body: Parameters<typeof res.send>[0]) {
     const duration = Date.now() - (req.startTime || 0);
     const timestamp = new Date().toISOString();
     const method = req.method;
